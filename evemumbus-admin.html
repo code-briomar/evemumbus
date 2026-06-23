@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evemumbus Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #111827;
+      --primary-hover: #1f2937;
+      --accent: #2b3fa0;
+      --accent-light: rgba(43, 63, 160, 0.08);
+      --border: #e5e7eb;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --success: #16a34a;
+      --success-light: #f0fdf4;
+      --warn: #d97706;
+      --bg: #f9fafb;
+      --card-bg: #ffffff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 90px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* NAV */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 99;
+      background: var(--primary);
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .nav-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+    .nav-logo {
+      font-weight: 800;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .nav-sub {
+      color: rgba(255,255,255,0.6);
+      font-size: 10px;
+      font-weight: 500;
+    }
+    .nav-save {
+      background: #fff;
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .nav-save:hover {
+      background: #f3f4f6;
+    }
+
+    /* TABS */
+    .tabs-wrapper {
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 64px;
+      z-index: 90;
+    }
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      scrollbar-width: none;
+      height: 48px;
+    }
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .tab {
+      flex-shrink: 0;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tab:hover {
+      color: var(--text);
+    }
+    .tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* SECTIONS */
+    .section {
+      display: none;
+      padding: 24px 0;
+    }
+    .section.active {
+      display: block;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 20px 0;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text);
+    }
+    .card-body {
+      padding: 20px;
+    }
+
+    /* FORM ELEMENTS */
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    input[type=text], input[type=number], input[type=password], textarea, select {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 16px;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.5;
+    }
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .row2 input, .row2 select {
+      margin-bottom: 0;
+    }
+    .form-group-row {
+      margin-bottom: 16px;
+    }
+
+    /* TOGGLE */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .toggle-row:last-child {
+      border-bottom: none;
+    }
+    .toggle-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .toggle-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #e5e7eb;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .slider:before {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    input:checked + .slider {
+      background: var(--accent);
+    }
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* IMAGE UPLOADER UI */
+    .img-upload-container {
+      border: 1.5px solid var(--border);
+      background: #fafafa;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .img-upload-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      width: 100%;
+    }
+    .btn-file-select {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      height: 38px;
+    }
+    .btn-file-select:hover {
+      background: #f3f4f6;
+    }
+    .file-input-wrapper input[type=file] {
+      font-size: 100px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .img-preview-box {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      overflow: hidden;
+    }
+    .img-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* PRODUCT ITEM LIST */
+    .product-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .product-item-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+    }
+    .product-emoji {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f3f4f6;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+    .product-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .product-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .product-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .product-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-icon {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+    .btn-icon:hover {
+      background: #f3f4f6;
+    }
+    .btn-icon.del {
+      border-color: #fee2e2;
+      color: var(--danger);
+    }
+    .btn-icon.del:hover {
+      background: var(--danger-light);
+    }
+    .product-form {
+      padding: 0 14px 18px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+    .product-form.open {
+      display: block;
+      padding-top: 18px;
+    }
+
+    /* BADGES */
+    .badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-new { background: #dbeafe; color: #1d4ed8; }
+    .badge-hot { background: #fef3c7; color: #92400e; }
+    .badge-sale { background: #fee2e2; color: #991b1b; }
+    .badge-none { background: #f3f4f6; color: #6b7280; }
+
+    /* BUTTONS */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover {
+      opacity: 0.95;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover {
+      background: #f9fafb;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 12px;
+      border-radius: 6px;
+      width: auto;
+    }
+
+    /* ALERTS */
+    .alert {
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid transparent;
+    }
+    .alert-success {
+      background: var(--success-light);
+      color: var(--success);
+      border-color: #bbf7d0;
+    }
+    .alert-info {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-color: #c7d2f5;
+    }
+
+    /* STATS */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (min-width: 600px) {
+      .stats {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .stat {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .stat-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    /* COLOUR SWATCH */
+    .swatch-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .swatch:hover {
+      transform: scale(1.1);
+    }
+    .swatch.active {
+      border-color: var(--text);
+    }
+
+    /* LOGIN SCREEN */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg);
+    }
+    .login-box {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 36px 24px;
+      width: 100%;
+      max-width: 400px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+    }
+    .login-logo {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .login-logo-icon {
+      width: 56px;
+      height: 56px;
+      background: var(--primary);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      margin: 0 auto 12px;
+    }
+    .login-logo-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .login-logo-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* BOTTOM NAV BAR */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 960px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 12px 16px 20px;
+      display: flex;
+      gap: 12px;
+      z-index: 100;
+    }
+
+    /* MULTI-IMAGE PREVIEW GRID */
+    .image-preview-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .preview-thumb-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #eee;
+    }
+    .preview-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .preview-thumb-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: rgba(220, 38, 38, 0.85);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 10px;
+      padding: 0;
+      transition: background 0.15s;
+      z-index: 5;
+    }
+    .preview-thumb-del:hover {
+      background: #dc2626;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="login-logo-icon">EVE</div>
+        <div class="login-logo-name">EVEMUMBUS</div>
+        <div class="login-logo-sub">Admin Dashboard</div>
+      </div>
+      <div id="loginError" style="display:none" class="alert" style="background:var(--danger-light);color:var(--danger);border-color:#fecaca;">
+        <i data-lucide="alert-circle" style="width:16px; height:16px;"></i>
+        <span>Wrong password</span>
+      </div>
+      <label>Password</label>
+      <input type="password" id="pwInput" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')login()">
+      <button class="btn btn-primary" onclick="login()">Login <i data-lucide="arrow-right" style="width:16px; height:16px;"></i></button>
+      <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:16px;">Default password is: <strong>evemumbus2026</strong></p>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="dashboard" style="display:none;">
+    
+    <!-- NAV -->
+    <nav class="nav">
+      <div class="container nav-container">
+        <div class="nav-logo-wrap">
+          <div class="nav-logo">EVE Admin</div>
+          <div class="nav-sub">Evemumbus Urban Fashions</div>
+        </div>
+        <button class="nav-save" onclick="saveAll()"><i data-lucide="save" style="width:16px; height:16px;"></i> Save All</button>
+      </div>
+    </nav>
+
+    <!-- TABS -->
+    <div class="tabs-wrapper">
+      <div class="container">
+        <div class="tabs">
+          <div class="tab active" onclick="switchTab('overview',this)"><i data-lucide="bar-chart-2" style="width:14px; height:14px;"></i> Overview</div>
+          <div class="tab" onclick="switchTab('products',this)"><i data-lucide="package" style="width:14px; height:14px;"></i> Products</div>
+          <div class="tab" onclick="switchTab('reels',this)"><i data-lucide="video" style="width:14px; height:14px;"></i> Reels</div>
+          <div class="tab" onclick="switchTab('store',this)"><i data-lucide="store" style="width:14px; height:14px;"></i> Shop Settings</div>
+          <div class="tab" onclick="switchTab('appearance',this)"><i data-lucide="palette" style="width:14px; height:14px;"></i> Layout Config</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN BODY -->
+    <div class="container" style="padding-top:8px;">
+      
+      <!-- OVERVIEW -->
+      <div class="section active" id="tab-overview">
+        <div class="alert alert-success">
+          <i data-lucide="check-circle" style="width:16px; height:16px;"></i>
+          <span>Website config is live and active</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-num" id="st-products">0</div>
+            <div class="stat-label">Products</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="st-reels">0</div>
+            <div class="stat-label">Reels</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="st-cats">0</div>
+            <div class="stat-label">Categories</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="st-status">Active</div>
+            <div class="stat-label">Store State</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">Quick Actions</div></div>
+          <div class="card-body" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+            <button class="btn btn-outline" onclick="switchTab('products',document.querySelectorAll('.tab')[1])"><i data-lucide="plus" style="width:16px; height:16px;"></i> Add a new item</button>
+            <button class="btn btn-outline" onclick="switchTab('reels',document.querySelectorAll('.tab')[2])"><i data-lucide="play" style="width:16px; height:16px;"></i> Add a model video</button>
+            <button class="btn btn-outline" onclick="switchTab('store',document.querySelectorAll('.tab')[3])"><i data-lucide="settings" style="width:16px; height:16px;"></i> Update shop details</button>
+            <button class="btn btn-outline" onclick="previewSite()"><i data-lucide="eye" style="width:16px; height:16px;"></i> Open Shop Page</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">Store Visibility Settings</div></div>
+          <div class="card-body">
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Website Active</div>
+                <div class="toggle-sub">Make your storefront visible or show resting message</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-active" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">WhatsApp Ordering</div>
+                <div class="toggle-sub">Enable WhatsApp checkout button for items</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-wa" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Show Label Badges</div>
+                <div class="toggle-sub">Display badges like SALE, HOT, NEW on items</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-badge" checked><span class="slider"></span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- WHATSAPP CLICK LOGS TIMELINE -->
+        <div class="card">
+          <div class="card-head"><div class="card-title">WhatsApp Order Click History</div></div>
+          <div class="card-body">
+            <div id="click-history-list" style="max-height: 350px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px 0;">
+              <div style="color:var(--text-muted); font-size:13px; text-align:center; padding: 12px 0;">Loading click history...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="section" id="tab-products">
+        <div class="alert alert-info">
+          <i data-lucide="info" style="width:16px; height:16px;"></i>
+          <span>Click the pencil button to edit any item. Click Save &amp; Publish when finished.</span>
+        </div>
+
+        <div id="product-list"></div>
+
+        <!-- ADD PRODUCT CARD -->
+        <div class="card">
+          <div class="card-head"><div class="card-title">Add a New Item to Store</div></div>
+          <div class="card-body">
+            <label>Item Name</label>
+            <input type="text" id="np-name" placeholder="e.g. Classic Oxford Shirt">
+            
+            <div class="row2" style="margin-bottom:16px;">
+              <div>
+                <label>Price</label>
+                <input type="text" id="np-price" placeholder="KSh 650">
+              </div>
+              <div>
+                <label>Category</label>
+                <select id="np-cat">
+                  <option>Casual</option>
+                  <option>Official</option>
+                  <option>Sneakers</option>
+                  <option>Sale</option>
+                </select>
+              </div>
+            </div>
+
+            <label>Description</label>
+            <textarea id="np-desc" placeholder="Describe fabric, collar, colors..."></textarea>
+
+            <label>Product Photos</label>
+            <div class="img-upload-container">
+              <div style="display:flex; gap:8px; margin-bottom:12px; width:100%;">
+                <div class="file-input-wrapper" style="flex:1;">
+                  <button class="btn-file-select" style="height:38px;"><i data-lucide="upload" style="width:14px; height:14px;"></i> Choose File</button>
+                  <input type="file" accept="image/*" onchange="handleNewImageUpload(this)">
+                </div>
+                <div style="display:flex; flex:1.2; gap:4px;">
+                  <input type="text" id="np-img-url" placeholder="Paste URL" style="height:38px; margin-bottom:0; flex:1;">
+                  <button class="btn btn-outline btn-sm" style="height:38px; padding:0 12px;" onclick="handleNewImageUrl(document.getElementById('np-img-url').value); event.preventDefault();"><i data-lucide="plus" style="width:14px; height:14px;"></i></button>
+                </div>
+              </div>
+              <div class="image-preview-grid" id="np-img-grid">
+                <div style="font-size:12px; color:var(--text-muted); text-align:center; width:100%; padding:10px 0;">No images uploaded yet.</div>
+              </div>
+            </div>
+
+            <label>Available Sizes (comma separated)</label>
+            <input type="text" id="np-sizes" placeholder="e.g. S, M, L, XL or 7, 8, 9, 10">
+
+            <div class="row2" style="margin-bottom:20px;">
+              <div>
+                <label>Label Tag</label>
+                <select id="np-tag">
+                  <option value="">None</option>
+                  <option value="NEW">NEW</option>
+                  <option value="HOT">HOT</option>
+                  <option value="SALE">SALE</option>
+                </select>
+              </div>
+              <div>
+                <label>Background color (optional)</label>
+                <input type="text" id="np-bg" placeholder="e.g. #f3f4f6">
+              </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="addProduct()"><i data-lucide="plus" style="width:16px; height:16px;"></i> Add Product</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REELS -->
+      <div class="section" id="tab-reels">
+        <div class="alert alert-info">
+          <i data-lucide="info" style="width:16px; height:16px;"></i>
+          <span>Reels display as a swipeable row showing outfit fits. Click edit to configure.</span>
+        </div>
+        
+        <div id="reel-list"></div>
+
+        <!-- ADD REEL CARD -->
+        <div class="card">
+          <div class="card-head"><div class="card-title">Add a New Model Video</div></div>
+          <div class="card-body">
+            <label>Item Name</label>
+            <input type="text" id="nr-name" placeholder="e.g. Cargo Pants">
+            
+            <div class="row2" style="margin-bottom:16px;">
+              <div>
+                <label>Price</label>
+                <input type="text" id="nr-price" placeholder="KSh 780">
+              </div>
+              <div>
+                <label>Views Count</label>
+                <input type="text" id="nr-views" placeholder="e.g. 22K">
+              </div>
+            </div>
+
+            <label>Thumbnail Photo</label>
+            <div class="img-upload-container">
+              <div class="img-upload-actions">
+                <div class="file-input-wrapper">
+                  <button class="btn-file-select"><i data-lucide="upload" style="width:14px; height:14px;"></i> Choose File</button>
+                  <input type="file" accept="image/*" onchange="handleNewImageUpload(this, 'nr-img-preview', 'nr-img-data')">
+                </div>
+                <input type="text" placeholder="Or paste image URL" style="height:38px; margin-bottom:0;" oninput="handleNewImageUrl(this.value, 'nr-img-preview', 'nr-img-data')">
+              </div>
+              <div class="img-preview-box" id="nr-img-preview">
+                <i data-lucide="image" style="width:24px; height:24px; color:#aaa;"></i>
+              </div>
+              <input type="hidden" id="nr-img-data">
+            </div>
+
+            <label>Model Video (Optional)</label>
+            <div class="img-upload-container">
+              <div class="img-upload-actions">
+                <div class="file-input-wrapper">
+                  <button class="btn-file-select"><i data-lucide="upload" style="width:14px; height:14px;"></i> Choose Video</button>
+                  <input type="file" accept="video/*" onchange="handleNewVideoUpload(this, 'nr-video-preview', 'nr-video-data')">
+                </div>
+                <input type="text" placeholder="Or paste video URL" style="height:38px; margin-bottom:0;" oninput="handleNewVideoUrl(this.value, 'nr-video-preview', 'nr-video-data')">
+              </div>
+              <div class="img-preview-box" id="nr-video-preview">
+                <i data-lucide="video" style="width:24px; height:24px; color:#aaa;"></i>
+              </div>
+              <input type="hidden" id="nr-video-data">
+            </div>
+
+            <label>Video description</label>
+            <textarea id="nr-desc" placeholder="Model wearing cargo pants details..."></textarea>
+            
+            <div class="row2" style="margin-bottom:20px;">
+              <div>
+                <label>Sizes available</label>
+                <input type="text" id="nr-sizes" placeholder="S, M, L, XL">
+              </div>
+              <div>
+                <label>Background Color</label>
+                <input type="text" id="nr-bg" placeholder="e.g. #f3f4f6">
+              </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="addReel()"><i data-lucide="plus" style="width:16px; height:16px;"></i> Add Reel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STORE INFO -->
+      <div class="section" id="tab-store">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Shop Details</div></div>
+          <div class="card-body">
+            <label>Store Name</label>
+            <input type="text" id="si-name" value="">
+            <label>Catchy tagline</label>
+            <input type="text" id="si-tagline" value="">
+            <label>What do you sell?</label>
+            <input type="text" id="si-sub" value="">
+            <label>Location address</label>
+            <input type="text" id="si-location" value="">
+            <label>WhatsApp Number (e.g. 27743737270)</label>
+            <input type="text" id="si-wa" value="" placeholder="Format: country code + number without leading 0">
+            <label>Main Tag Category Title</label>
+            <input type="text" id="si-hero" value="">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">Social Links</div></div>
+          <div class="card-body">
+            <label>Instagram / TikTok username</label>
+            <input type="text" id="si-social1" value="">
+            <label>Facebook Page name</label>
+            <input type="text" id="si-social2" value="">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">Dashboard Password</div></div>
+          <div class="card-body">
+            <label>Current Password</label>
+            <input type="password" id="pw-current" placeholder="Enter current password">
+            <label>New Password</label>
+            <input type="password" id="pw-new" placeholder="At least 6 characters">
+            <label>Confirm Password</label>
+            <input type="password" id="pw-confirm" placeholder="Type new password again">
+            <button class="btn btn-outline" onclick="changePassword()"><i data-lucide="lock" style="width:16px; height:16px;"></i> Update Password</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPEARANCE / LAYOUT -->
+      <div class="section" id="tab-appearance">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Brand Identity Color</div></div>
+          <div class="card-body">
+            <label>Select Accent Color</label>
+            <div class="swatch-row">
+              <div class="swatch active" style="background:#111827" onclick="pickColour(this,'#111827')"></div>
+              <div class="swatch" style="background:#2b3fa0" onclick="pickColour(this,'#2b3fa0')"></div>
+              <div class="swatch" style="background:#1e40af" onclick="pickColour(this,'#1e40af')"></div>
+              <div class="swatch" style="background:#0f766e" onclick="pickColour(this,'#0f766e')"></div>
+              <div class="swatch" style="background:#7c3aed" onclick="pickColour(this,'#7c3aed')"></div>
+              <div class="swatch" style="background:#dc2626" onclick="pickColour(this,'#dc2626')"></div>
+            </div>
+            <label>Or paste Hex Color Code</label>
+            <input type="text" id="custom-colour" placeholder="e.g. #111827" oninput="applyCustomColour(this.value)">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">Category Navigation Filters</div></div>
+          <div class="card-body">
+            <label>Pills Categories (comma separated)</label>
+            <input type="text" id="app-cats" value="">
+            <div class="alert alert-info" style="font-size:12px; margin-bottom:0;">
+              <i data-lucide="info" style="width:14px; height:14px;"></i>
+              <span>These filters let customers browse items by category on the shop page.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">Layout Modules Visibility</div></div>
+          <div class="card-body">
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Show Reels swipeable row</div>
+                <div class="toggle-sub">Show or hide the model video carousel</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-reels" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Show size buttons</div>
+                <div class="toggle-sub">Let customers select sizing tags before checkout</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-sizes" checked><span class="slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-label">Show Hero Header banner</div>
+                <div class="toggle-sub">Display the cover title and store details banner</div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tog-hero" checked><span class="slider"></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end container -->
+
+    <!-- BOTTOM SAVE BAR -->
+    <div class="bottom-bar" id="bottomBar" style="display:none;">
+      <button class="btn btn-outline" style="flex:1" onclick="previewSite()"><i data-lucide="eye" style="width:16px; height:16px;"></i> Shop Page</button>
+      <button class="btn btn-primary" style="flex:2" onclick="saveAll()"><i data-lucide="save" style="width:16px; height:16px;"></i> Save &amp; Publish</button>
+    </div>
+
+  </div><!-- end dashboard -->
+
+  <script>
+    function formatWhatsAppNumber(num) {
+      if (!num) return '';
+      let cleaned = String(num).replace(/[\s+\-()]/g, '');
+      if (cleaned.startsWith('0')) {
+        cleaned = '254' + cleaned.substring(1);
+      }
+      if (cleaned.length === 9 && (cleaned.startsWith('7') || cleaned.startsWith('1'))) {
+        cleaned = '254' + cleaned;
+      }
+      return cleaned;
+    }
+
+    // ── MONOGRAM FALLBACK INITIALS ──
+    function getPlaceholderHTML(name) {
+      const words = name.split(' ').filter(Boolean);
+      let initials = '';
+      if (words.length > 0) initials += words[0][0];
+      if (words.length > 1) initials += words[1][0];
+      if (initials.length === 1 && words[0].length > 1) initials += words[0][1];
+      initials = initials.toUpperCase();
+      return `<div style="font-size:13px; font-weight:800; color:var(--text-muted); letter-spacing:0.5px;">${initials}</div>`;
+    }
+
+    // Initialize Lucide Icons on load
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initApp();
+    });
+
+    // ── STATE ──
+    let data = { settings: {}, products: [], reels: [] };
+    let jwtToken = sessionStorage.getItem('evemumbus_jwt') || '';
+
+    // Authenticated Request Helper
+    async function apiRequest(url, method = 'GET', body = null) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (jwtToken) {
+        headers['Authorization'] = `Bearer ${jwtToken}`;
+      }
+      const options = { method, headers };
+      if (body) {
+        options.body = JSON.stringify(body);
+      }
+      const response = await fetch(url, options);
+      if (response.status === 401 || response.status === 403) {
+        alert('Session expired. Please log in again.');
+        logout();
+        throw new Error('Unauthorized');
+      }
+      return response;
+    }
+
+    function logout() {
+      sessionStorage.removeItem('evemumbus_jwt');
+      jwtToken = '';
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('bottomBar').style.display = 'none';
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    async function fetchAndRenderClicks() {
+      try {
+        const response = await apiRequest('/api/admin/order-clicks');
+        if (response.ok) {
+          const clicks = await response.json();
+          renderClicksTimeline(clicks);
+        }
+      } catch (e) {
+        console.error('Failed to fetch clicks', e);
+      }
+    }
+
+    function renderClicksTimeline(clicks) {
+      const container = document.getElementById('click-history-list');
+      if (!container) return;
+      if (!clicks || clicks.length === 0) {
+        container.innerHTML = `<div style="color:var(--text-muted); font-size:13px; text-align:center; padding: 12px 0;">No clicks logged yet.</div>`;
+        return;
+      }
+      container.innerHTML = clicks.map(c => `
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; font-size: 13px;">
+          <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+            <div style="width: 28px; height: 28px; background: var(--accent-light); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <i data-lucide="message-square" style="width: 14px; height: 14px;"></i>
+            </div>
+            <div style="min-width: 0;">
+              <div style="font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(c.product_name)}</div>
+              <div style="font-size: 11px; color: var(--text-muted); margin-top: 1px;">ID: ${c.product_id} &middot; Price: ${c.price}</div>
+            </div>
+          </div>
+          <div style="font-size: 11px; color: var(--text-muted); text-align: right; white-space: nowrap; padding-left: 8px;">
+            ${c.timestamp}
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    async function initApp() {
+      if (jwtToken) {
+        try {
+          const res = await fetch('/api/data');
+          if (res.ok) {
+            const resData = await res.json();
+            data = resData;
+            
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('bottomBar').style.display = 'flex';
+            
+            loadSettingsToForm();
+            renderProducts();
+            renderReels();
+            updateStats();
+            fetchAndRenderClicks();
+            return;
+          }
+        } catch (e) {
+          console.error('Auto login failed', e);
+        }
+      }
+      
+      // Fallback: show login screen
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('bottomBar').style.display = 'none';
+    }
+
+    // ── IMAGE RESIZE & COMPRESS UTILITY ──
+    function resizeAndCompressImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+
+          const MAX_WIDTH = 500;
+          const MAX_HEIGHT = 500;
+          if (width > height) {
+            if (width > MAX_WIDTH) {
+              height *= MAX_WIDTH / width;
+              width = MAX_WIDTH;
+            }
+          } else {
+            if (height > MAX_HEIGHT) {
+              width *= MAX_HEIGHT / height;
+              height = MAX_HEIGHT;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+          callback(dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ── UPLOADER HANDLERS (NEW FORM) ──
+    let newProductImages = [];
+
+    function handleNewImageUpload(input) {
+      const file = input.files[0];
+      if (!file) return;
+      resizeAndCompressImage(file, (base64) => {
+        newProductImages.push(base64);
+        renderNewProductImageGrid();
+        input.value = '';
+      });
+    }
+
+    function handleNewImageUrl(val) {
+      if (!val) return;
+      newProductImages.push(val);
+      renderNewProductImageGrid();
+      document.getElementById('np-img-url').value = '';
+    }
+
+    function removeNewProductImage(index) {
+      newProductImages.splice(index, 1);
+      renderNewProductImageGrid();
+    }
+
+    function renderNewProductImageGrid() {
+      const grid = document.getElementById('np-img-grid');
+      if (newProductImages.length === 0) {
+        grid.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; width:100%; padding:10px 0;">No images uploaded yet.</div>`;
+        return;
+      }
+      grid.innerHTML = newProductImages.map((img, idx) => `
+        <div class="preview-thumb-wrap">
+          <img src="${img}" alt="Preview" />
+          <button class="preview-thumb-del" onclick="removeNewProductImage(${idx}); event.preventDefault();"><i data-lucide="x" style="width:10px; height:10px; stroke-width:3;"></i></button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // ── VIDEO UPLOADER HANDLERS (NEW FORM) ──
+    function handleNewVideoUpload(input, previewId, dataId) {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        alert("Video file is too large. Please select a video under 8MB.");
+        input.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const base64 = e.target.result;
+        document.getElementById(dataId).value = base64;
+        document.getElementById(previewId).innerHTML = `<video src="${base64}" muted style="width:100%;height:100%;object-fit:cover;"></video>`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleNewVideoUrl(val, previewId, dataId) {
+      document.getElementById(dataId).value = val;
+      const preview = document.getElementById(previewId);
+      if (val) {
+        preview.innerHTML = `<video src="${val}" muted autoplay loop style="width:100%;height:100%;object-fit:cover;" onerror="this.parentNode.innerHTML='<span style=\'color:red;font-size:11px;\'>Invalid Video URL</span>';"></video>`;
+      } else {
+        preview.innerHTML = `<i data-lucide="video" style="width:24px; height:24px; color:#aaa;"></i>`;
+        lucide.createIcons();
+      }
+    }
+
+    // ── UPLOADER HANDLERS (EDIT FORMS) ──
+    function parseProductImages(imageField) {
+      if (!imageField) return [];
+      if (typeof imageField === 'string') {
+        if (imageField.trim().startsWith('[')) {
+          try {
+            return JSON.parse(imageField);
+          } catch (e) {
+            console.error('Failed to parse image field as JSON', e);
+          }
+        }
+        return [imageField];
+      }
+      if (Array.isArray(imageField)) return imageField;
+      return [];
+    }
+
+    function handleEditImageUpload(input, index) {
+      const file = input.files[0];
+      if (!file) return;
+      resizeAndCompressImage(file, async (base64) => {
+        let images = parseProductImages(data.products[index].image);
+        images.push(base64);
+        data.products[index].image = JSON.stringify(images);
+        await updateProductInDb(index);
+        renderProducts();
+      });
+    }
+
+    async function handleEditImageUrl(val, index) {
+      if (!val) return;
+      let images = parseProductImages(data.products[index].image);
+      images.push(val);
+      data.products[index].image = JSON.stringify(images);
+      await updateProductInDb(index);
+      renderProducts();
+    }
+
+    async function removeEditProductImage(productIndex, imageIndex) {
+      let images = parseProductImages(data.products[productIndex].image);
+      images.splice(imageIndex, 1);
+      data.products[productIndex].image = JSON.stringify(images);
+      await updateProductInDb(productIndex);
+      renderProducts();
+    }
+
+    // ── REELS UPLOADER HANDLERS ──
+    function handleReelEditImageUpload(input, index) {
+      const file = input.files[0];
+      if (!file) return;
+      resizeAndCompressImage(file, async (base64) => {
+        data.reels[index].image = base64;
+        document.getElementById(`re-preview-${index}`).innerHTML = `<img src="${base64}" style="width:100%;height:100%;object-fit:cover;"/>`;
+        await updateReelInDb(index);
+        renderReels();
+      });
+    }
+
+    async function handleReelEditImageUrl(val, index) {
+      data.reels[index].image = val;
+      const preview = document.getElementById(`re-preview-${index}`);
+      if (val) {
+        preview.innerHTML = `<img src="${val}" style="width:100%;height:100%;object-fit:cover;" />`;
+      } else {
+        preview.innerHTML = getPlaceholderHTML(data.reels[index].name);
+      }
+      await updateReelInDb(index);
+      renderReels();
+    }
+
+    function handleReelEditVideoUpload(input, index) {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        alert("Video file is too large. Please select a video under 8MB.");
+        input.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        const base64 = e.target.result;
+        data.reels[index].video = base64;
+        document.getElementById(`re-video-preview-${index}`).innerHTML = `<video src="${base64}" muted style="width:100%;height:100%;object-fit:cover;"></video>`;
+        await updateReelInDb(index);
+        renderReels();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleReelEditVideoUrl(val, index) {
+      data.reels[index].video = val;
+      const preview = document.getElementById(`re-video-preview-${index}`);
+      if (val) {
+        preview.innerHTML = `<video src="${val}" muted style="width:100%;height:100%;object-fit:cover;"></video>`;
+      } else {
+        preview.innerHTML = `<i data-lucide="video" style="width:18px; height:18px; color:#aaa;"></i>`;
+        lucide.createIcons();
+      }
+      await updateReelInDb(index);
+      renderReels();
+    }
+
+    // ── LOGIN ──
+    async function login() {
+      const pw = document.getElementById('pwInput').value;
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pw })
+        });
+        if (response.ok) {
+          const resData = await response.json();
+          if (resData.success) {
+            jwtToken = resData.token;
+            sessionStorage.setItem('evemumbus_jwt', jwtToken);
+            
+            // Fetch updated database
+            const res = await fetch('/api/data');
+            if (res.ok) {
+              data = await res.json();
+            }
+
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('bottomBar').style.display = 'flex';
+            
+            loadSettingsToForm();
+            renderProducts();
+            renderReels();
+            updateStats();
+            fetchAndRenderClicks();
+          } else {
+            const err = document.getElementById('loginError');
+            err.style.display = 'flex';
+          }
+        }
+      } catch (e) {
+        console.error('Login error', e);
+        alert('Server connection error during login.');
+      }
+    }
+
+    async function changePassword() {
+      const cur = document.getElementById('pw-current').value;
+      const nw = document.getElementById('pw-new').value;
+      const cf = document.getElementById('pw-confirm').value;
+      if (nw !== cf) { alert('New passwords do not match.'); return; }
+      if (nw.length < 6) { alert('Password must be at least 6 characters.'); return; }
+      
+      try {
+        const response = await apiRequest('/api/change-password', 'POST', {
+          currentPassword: cur,
+          newPassword: nw
+        });
+        if (response.ok) {
+          const resData = await response.json();
+          if (resData.success) {
+            alert('Password successfully updated!');
+            document.getElementById('pw-current').value = '';
+            document.getElementById('pw-new').value = '';
+            document.getElementById('pw-confirm').value = '';
+          } else {
+            alert(resData.error || 'Password update failed.');
+          }
+        }
+      } catch (e) {
+        console.error('Change password failed', e);
+      }
+    }
+
+    // ── TABS ──
+    function switchTab(id, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('tab-' + id).classList.add('active');
+      if (id === 'overview') {
+        fetchAndRenderClicks();
+      }
+      lucide.createIcons();
+    }
+
+    // ── PRODUCTS LIST RENDER ──
+    function renderProducts() {
+      const list = document.getElementById('product-list');
+      if (data.products.length === 0) {
+        list.innerHTML = `<div style="text-align:center; padding:32px 0; color:var(--text-muted); font-size:13px;">No products added yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = data.products.map((p, i) => {
+        const images = parseProductImages(p.image);
+        const firstImg = images.length > 0 ? images[0] : '';
+        const thumbContent = firstImg ? `<img src="${firstImg}" style="width:100%;height:100%;object-fit:cover;border-radius:6px;"/>` : getPlaceholderHTML(p.name);
+
+        return `
+        <div class="product-item">
+          <div class="product-item-head">
+            <div class="product-emoji" style="background:${p.bg || '#f3f4f6'}">${thumbContent}</div>
+            <div class="product-info">
+              <div class="product-name">${p.name}</div>
+              <div class="product-meta">${p.price} &middot; ${p.cat} &middot; <span class="badge badge-${p.tag ? p.tag.toLowerCase() : 'none'}">${p.tag || 'No Tag'}</span></div>
+            </div>
+            <div class="product-actions">
+              <button class="btn-icon" onclick="toggleEdit('pe-${i}')"><i data-lucide="edit-3" style="width:16px; height:16px;"></i></button>
+              <button class="btn-icon del" onclick="deleteProduct(${i})"><i data-lucide="trash-2" style="width:16px; height:16px;"></i></button>
+            </div>
+          </div>
+          <div class="product-form" id="pe-${i}">
+            <label>Product Name</label>
+            <input type="text" value="${p.name}" onchange="data.products[${i}].name=this.value; updateProductInDb(${i}); renderProducts();">
+            
+            <div class="row2" style="margin-bottom:16px;">
+              <div>
+                <label>Price</label>
+                <input type="text" value="${p.price}" onchange="data.products[${i}].price=this.value; updateProductInDb(${i});">
+              </div>
+              <div>
+                <label>Category</label>
+                <select onchange="data.products[${i}].cat=this.value; updateProductInDb(${i}); renderProducts();">
+                  ${['Casual', 'Official', 'Sneakers', 'Sale'].map(c => `<option ${p.cat === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <label>Description</label>
+            <textarea onchange="data.products[${i}].desc=this.value; updateProductInDb(${i});">${p.desc || ''}</textarea>
+
+            <label>Product Photos</label>
+            <div class="img-upload-container">
+              <div style="display:flex; gap:8px; margin-bottom:12px; width:100%;">
+                <div class="file-input-wrapper" style="flex:1;">
+                  <button class="btn-file-select" style="height:38px;"><i data-lucide="upload" style="width:14px; height:14px;"></i> Choose File</button>
+                  <input type="file" accept="image/*" onchange="handleEditImageUpload(this, ${i})">
+                </div>
+                <div style="display:flex; flex:1.2; gap:4px;">
+                  <input type="text" id="pe-img-url-${i}" placeholder="Paste URL" style="height:38px; margin-bottom:0; flex:1;">
+                  <button class="btn btn-outline btn-sm" style="height:38px; padding:0 12px;" onclick="handleEditImageUrl(document.getElementById('pe-img-url-${i}').value, ${i}); event.preventDefault();"><i data-lucide="plus" style="width:14px; height:14px;"></i></button>
+                </div>
+              </div>
+              <div class="image-preview-grid" id="pe-img-grid-${i}">
+                ${images.length === 0 ? `<div style="font-size:12px; color:var(--text-muted); text-align:center; width:100%; padding:10px 0;">No images uploaded yet.</div>` : images.map((img, idx) => `
+                  <div class="preview-thumb-wrap">
+                    <img src="${img}" alt="Preview" />
+                    <button class="preview-thumb-del" onclick="removeEditProductImage(${i}, ${idx}); event.preventDefault();"><i data-lucide="x" style="width:10px; height:10px; stroke-width:3;"></i></button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <label>Sizes available (comma separated)</label>
+            <input type="text" value="${p.sizes ? p.sizes.join(', ') : ''}" onchange="data.products[${i}].sizes=this.value.split(',').map(s=>s.trim()).filter(Boolean); updateProductInDb(${i});">
+
+            <div class="row2">
+              <div>
+                <label>Label Tag</label>
+                <select onchange="data.products[${i}].tag=this.value; updateProductInDb(${i});">
+                  ${['', 'NEW', 'HOT', 'SALE'].map(t => `<option value="${t}" ${p.tag === t ? 'selected' : ''}>${t || 'None'}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label>Background color</label>
+                <input type="text" value="${p.bg || '#f3f4f6'}" onchange="data.products[${i}].bg=this.value; updateProductInDb(${i}); renderProducts();">
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    async function updateProductInDb(index) {
+      const p = data.products[index];
+      try {
+        await apiRequest(`/api/products/${p.id}`, 'PUT', p);
+      } catch (e) {
+        console.error('Failed to update product in database', e);
+      }
+    }
+
+    function toggleEdit(id) {
+      document.getElementById(id).classList.toggle('open');
+      lucide.createIcons();
+    }
+
+    async function deleteProduct(i) {
+      if (!confirm('Are you sure you want to delete this product?')) return;
+      const p = data.products[i];
+      try {
+        const response = await apiRequest(`/api/products/${p.id}`, 'DELETE');
+        if (response.ok) {
+          data.products.splice(i, 1);
+          renderProducts();
+          updateStats();
+        }
+      } catch (e) {
+        console.error('Failed to delete product', e);
+      }
+    }
+
+    async function addProduct() {
+      const name = document.getElementById('np-name').value.trim();
+      if (!name) { alert('Please enter a product name.'); return; }
+      
+      const newProduct = {
+        name: name,
+        cat: document.getElementById('np-cat').value,
+        price: document.getElementById('np-price').value || 'KSh 0',
+        desc: document.getElementById('np-desc').value,
+        image: JSON.stringify(newProductImages),
+        bg: document.getElementById('np-bg').value || '#f3f4f6',
+        tag: document.getElementById('np-tag').value,
+        sizes: document.getElementById('np-sizes').value.split(',').map(s => s.trim()).filter(Boolean)
+      };
+
+      try {
+        const response = await apiRequest('/api/products', 'POST', newProduct);
+        if (response.ok) {
+          const resData = await response.json();
+          newProduct.id = resData.id;
+          data.products.push(newProduct);
+          
+          // Reset Form
+          document.getElementById('np-name').value = '';
+          document.getElementById('np-price').value = '';
+          document.getElementById('np-desc').value = '';
+          document.getElementById('np-sizes').value = '';
+          document.getElementById('np-bg').value = '';
+          newProductImages = [];
+          renderNewProductImageGrid();
+
+          renderProducts();
+          updateStats();
+          alert('Product successfully added!');
+        }
+      } catch (e) {
+        console.error('Failed to add product', e);
+      }
+    }
+
+    // ── REELS LIST RENDER ──
+    function renderReels() {
+      const list = document.getElementById('reel-list');
+      if (!data.reels || data.reels.length === 0) {
+        list.innerHTML = `<div style="text-align:center; padding:32px 0; color:var(--text-muted); font-size:13px;">No reels added yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = data.reels.map((r, i) => {
+        const thumbContent = r.image ? `<img src="${r.image}" style="width:100%;height:100%;object-fit:cover;border-radius:6px;"/>` : getPlaceholderHTML(r.name);
+
+        return `
+        <div class="product-item">
+          <div class="product-item-head">
+            <div class="product-emoji" style="background:${r.bg || '#f3f4f6'}">${thumbContent}</div>
+            <div class="product-info">
+              <div class="product-name">${r.name}</div>
+              <div class="product-meta">${r.price} &middot; ${r.views || '0'} views</div>
+            </div>
+            <div class="product-actions">
+              <button class="btn-icon" onclick="toggleEdit('re-${i}')"><i data-lucide="edit-3" style="width:16px; height:16px;"></i></button>
+              <button class="btn-icon del" onclick="deleteReel(${i})"><i data-lucide="trash-2" style="width:16px; height:16px;"></i></button>
+            </div>
+          </div>
+          <div class="product-form" id="re-${i}">
+            <label>Item Name</label>
+            <input type="text" value="${r.name}" onchange="data.reels[${i}].name=this.value; updateReelInDb(${i}); renderReels();">
+            
+            <div class="row2" style="margin-bottom:16px;">
+              <div>
+                <label>Price</label>
+                <input type="text" value="${r.price}" onchange="data.reels[${i}].price=this.value; updateReelInDb(${i});">
+              </div>
+              <div>
+                <label>Views Count</label>
+                <input type="text" value="${r.views || '0'}" onchange="data.reels[${i}].views=this.value; updateReelInDb(${i});">
+              </div>
+            </div>
+
+            <label>Thumbnail Photo</label>
+            <div class="img-upload-container">
+              <div class="img-upload-actions">
+                <div class="file-input-wrapper">
+                  <button class="btn-file-select"><i data-lucide="upload" style="width:14px; height:14px;"></i> Choose File</button>
+                  <input type="file" accept="image/*" onchange="handleReelEditImageUpload(this, ${i})">
+                </div>
+                <input type="text" placeholder="Or paste image URL" style="height:38px; margin-bottom:0;" value="${r.image && !r.image.startsWith('data:') ? r.image : ''}" oninput="handleReelEditImageUrl(this.value, ${i})">
+              </div>
+              <div class="img-preview-box" id="re-preview-${i}">
+                ${r.image ? `<img src="${r.image}" style="width:100%;height:100%;object-fit:cover;"/>` : getPlaceholderHTML(r.name)}
+              </div>
+            </div>
+
+            <label>Model Video</label>
+            <div class="img-upload-container">
+              <div class="img-upload-actions">
+                <div class="file-input-wrapper">
+                  <button class="btn-file-select"><i data-lucide="upload" style="width:14px; height:14px;"></i> Choose Video</button>
+                  <input type="file" accept="video/*" onchange="handleReelEditVideoUpload(this, ${i})">
+                </div>
+                <input type="text" placeholder="Or paste video URL" style="height:38px; margin-bottom:0;" value="${r.video && !r.video.startsWith('data:') ? r.video : ''}" oninput="handleReelEditVideoUrl(this.value, ${i})">
+              </div>
+              <div class="img-preview-box" id="re-video-preview-${i}">
+                ${r.video ? `<video src="${r.video}" muted style="width:100%;height:100%;object-fit:cover;"></video>` : `<i data-lucide="video" style="width:18px; height:18px; color:#aaa;"></i>`}
+              </div>
+            </div>
+
+            <label>Video description</label>
+            <textarea onchange="data.reels[${i}].desc=this.value; updateReelInDb(${i});">${r.desc || ''}</textarea>
+            
+            <div class="row2">
+              <div>
+                <label>Sizes available</label>
+                <input type="text" value="${r.sizes ? r.sizes.join(', ') : ''}" onchange="data.reels[${i}].sizes=this.value.split(',').map(s=>s.trim()).filter(Boolean); updateReelInDb(${i});">
+              </div>
+              <div>
+                <label>Background color</label>
+                <input type="text" value="${r.bg || '#f3f4f6'}" onchange="data.reels[${i}].bg=this.value; updateReelInDb(${i}); renderReels();">
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    async function updateReelInDb(index) {
+      const r = data.reels[index];
+      try {
+        await apiRequest(`/api/reels/${r.id}`, 'PUT', r);
+      } catch (e) {
+        console.error('Failed to update reel in database', e);
+      }
+    }
+
+    async function deleteReel(i) {
+      if (!confirm('Are you sure you want to delete this reel?')) return;
+      const r = data.reels[i];
+      try {
+        const response = await apiRequest(`/api/reels/${r.id}`, 'DELETE');
+        if (response.ok) {
+          data.reels.splice(i, 1);
+          renderReels();
+          updateStats();
+        }
+      } catch (e) {
+        console.error('Failed to delete reel', e);
+      }
+    }
+
+    async function addReel() {
+      const name = document.getElementById('nr-name').value.trim();
+      if (!name) { alert('Please enter a reel product name.'); return; }
+      
+      const newReel = {
+        name: name,
+        price: document.getElementById('nr-price').value || 'KSh 0',
+        views: document.getElementById('nr-views').value || '0',
+        image: document.getElementById('nr-img-data').value || '',
+        video: document.getElementById('nr-video-data').value || '',
+        bg: document.getElementById('nr-bg').value || '#f3f4f6',
+        desc: document.getElementById('nr-desc').value,
+        sizes: document.getElementById('nr-sizes').value.split(',').map(s => s.trim()).filter(Boolean)
+      };
+
+      try {
+        const response = await apiRequest('/api/reels', 'POST', newReel);
+        if (response.ok) {
+          const resData = await response.json();
+          newReel.id = resData.id;
+          data.reels.push(newReel);
+          
+          // Reset Form
+          document.getElementById('nr-name').value = '';
+          document.getElementById('nr-price').value = '';
+          document.getElementById('nr-views').value = '';
+          document.getElementById('nr-desc').value = '';
+          document.getElementById('nr-sizes').value = '';
+          document.getElementById('nr-bg').value = '';
+          document.getElementById('nr-img-data').value = '';
+          document.getElementById('nr-video-data').value = '';
+          document.getElementById('nr-img-preview').innerHTML = `<i data-lucide="image" style="width:24px; height:24px; color:#aaa;"></i>`;
+          document.getElementById('nr-video-preview').innerHTML = `<i data-lucide="video" style="width:24px; height:24px; color:#aaa;"></i>`;
+
+          renderReels();
+          updateStats();
+          alert('Reel successfully added!');
+        }
+      } catch (e) {
+        console.error('Failed to add reel', e);
+      }
+    }
+
+    // ── STATS UPDATE ──
+    function updateStats() {
+      document.getElementById('st-products').textContent = data.products.length;
+      document.getElementById('st-reels').textContent = data.reels ? data.reels.length : 0;
+      const cats = [...new Set(data.products.map(p => p.cat))];
+      document.getElementById('st-cats').textContent = cats.length;
+      document.getElementById('st-status').textContent = document.getElementById('tog-active').checked ? 'Live' : 'Resting';
+    }
+
+    // ── APPEARANCE & COLORS ──
+    async function pickColour(el, hex) {
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('custom-colour').value = hex;
+      data.settings.colour = hex;
+      await apiRequest('/api/settings', 'POST', { colour: hex });
+    }
+
+    async function applyCustomColour(v) {
+      if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+        document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+        data.settings.colour = v;
+        await apiRequest('/api/settings', 'POST', { colour: v });
+      }
+    }
+
+    // ── LOAD FORM SETTINGS ──
+    function loadSettingsToForm() {
+      const s = data.settings;
+      document.getElementById('si-name').value = s.storeName || '';
+      document.getElementById('si-tagline').value = s.tagline || '';
+      document.getElementById('si-sub').value = s.sub || '';
+      document.getElementById('si-location').value = s.location || '';
+      document.getElementById('si-wa').value = formatWhatsAppNumber(s.wa || '');
+      document.getElementById('si-hero').value = s.hero || '';
+      document.getElementById('si-social1').value = s.social1 || '';
+      document.getElementById('si-social2').value = s.social2 || '';
+      
+      document.getElementById('app-cats').value = s.cats || '';
+      document.getElementById('custom-colour').value = s.colour || '#111827';
+      
+      document.querySelectorAll('.swatch').forEach(sw => {
+        const bg = sw.style.backgroundColor;
+        if (s.colour && s.colour.toLowerCase() === rgb2hex(bg).toLowerCase()) {
+          document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+          sw.classList.add('active');
+        }
+      });
+
+      document.getElementById('tog-active').checked = s.activeState !== false;
+      document.getElementById('tog-wa').checked = s.waOrders !== false;
+      document.getElementById('tog-badge').checked = s.showBadge !== false;
+      document.getElementById('tog-reels').checked = s.showReels !== false;
+      document.getElementById('tog-sizes').checked = s.showSizes !== false;
+      document.getElementById('tog-hero').checked = s.showHero !== false;
+    }
+
+    function rgb2hex(rgb) {
+      if (/^#[0-9A-F]{6}$/i.test(rgb)) return rgb;
+      rgb = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+      if (rgb === null) return '#111827';
+      function hex(x) {
+        return ("0" + parseInt(x).toString(16)).slice(-2);
+      }
+      return "#" + hex(rgb[1]) + hex(rgb[2]) + hex(rgb[3]);
+    }
+
+    // ── SAVE & PUBLISH ALL ──
+    async function saveAll() {
+      const settings = {
+        storeName: document.getElementById('si-name').value,
+        tagline: document.getElementById('si-tagline').value,
+        sub: document.getElementById('si-sub').value,
+        location: document.getElementById('si-location').value,
+        wa: formatWhatsAppNumber(document.getElementById('si-wa').value),
+        hero: document.getElementById('si-hero').value,
+        social1: document.getElementById('si-social1').value,
+        social2: document.getElementById('si-social2').value,
+        cats: document.getElementById('app-cats').value,
+        colour: document.getElementById('custom-colour').value || '#111827',
+        activeState: document.getElementById('tog-active').checked,
+        waOrders: document.getElementById('tog-wa').checked,
+        showBadge: document.getElementById('tog-badge').checked,
+        showReels: document.getElementById('tog-reels').checked,
+        showSizes: document.getElementById('tog-sizes').checked,
+        showHero: document.getElementById('tog-hero').checked
+      };
+
+      try {
+        const response = await apiRequest('/api/settings', 'POST', settings);
+        if (response.ok) {
+          data.settings = settings;
+          updateStats();
+
+          const saveBtn = document.querySelector('.nav-save');
+          const originalHTML = saveBtn.innerHTML;
+          saveBtn.innerHTML = `<i data-lucide="check" style="width:16px; height:16px;"></i> Published!`;
+          saveBtn.style.background = '#10b981';
+          saveBtn.style.color = '#ffffff';
+          lucide.createIcons();
+
+          setTimeout(() => {
+            saveBtn.innerHTML = originalHTML;
+            saveBtn.style.background = '#ffffff';
+            saveBtn.style.color = 'var(--primary)';
+            lucide.createIcons();
+          }, 2000);
+        }
+      } catch (e) {
+        console.error('Failed to save settings', e);
+      }
+    }
+
+    function previewSite() {
+      window.open('/', '_blank');
+    }
+  </script>
+</body>
+</html>
